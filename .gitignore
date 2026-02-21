@@ -1,0 +1,109 @@
+# =========================
+# Python
+# =========================
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+dist/
+build/
+
+# =========================
+# Virtual environments
+# =========================
+venv/
+env/
+.venv/
+conda/
+miniconda/
+anaconda/
+
+# =========================
+# Jupyter
+# =========================
+.ipynb_checkpoints/
+*.ipynb~
+
+# =========================
+# PyTorch / ML models
+# =========================
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.tflite
+*.h5
+
+# =========================
+# Datasets (IMPORTANT)
+# =========================
+data/
+dataset/
+datasets/
+images/
+videos/
+raw_data/
+processed_data/
+
+# =========================
+# Experiment outputs
+# =========================
+runs/
+logs/
+checkpoints/
+outputs/
+results/
+wandb/
+tensorboard/
+
+# =========================
+# System files
+# =========================
+.DS_Store
+Thumbs.db
+
+# =========================
+# IDEs / Editors
+# =========================
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# =========================
+# Environment / secrets
+# =========================
+.env
+.env.*
+*.key
+*.pem
+secrets/
+
+# =========================
+# Docker / containers
+# =========================
+*.log
+docker-compose.override.yml
+
+# =========================
+# Temporary files
+# =========================
+tmp/
+temp/
+
+
+all_stages/
+
+cvmi/data/
+cvmi/debug_crops_inference/
+cvmi/debug_visuals/
+cvmi/debug_visuals_classification/
+cvmi/inference_outputs/
+cvmi/outputs/
+cvmi/plots/
+cvmi/selected_images/
+cvmi/selected_output_masks/
+cvmi/outputs/
+
+CVMI_Latest_images/
+CVMI_Split_Folds/
