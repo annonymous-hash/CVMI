@@ -105,7 +105,7 @@ cvmi/selected_images/
 cvmi/selected_output_masks/
 cvmi/outputs/
 
-Clincical_Reviews.csv
+cvmi/Clincical_Reviews.csv
 
 CVMI_Latest_images/
 CVMI_Split_Folds/
