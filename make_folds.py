@@ -13,9 +13,9 @@ from tqdm import tqdm
 # ==============================================================================
 class Config:
     # UPDATE THESE PATHS
-    PATH_MANUAL_DATASET = "/home/aryan/cvmi_latest/all_stages" 
-    PATH_WHOLE_DATASET = "/home/aryan/cvmi_latest/CVMI_Latest_images" 
-    PATH_OUTPUT = "/home/aryan/cvmi_latest/CVMI_Split_Folds"
+    PATH_MANUAL_DATASET = "all_stages" 
+    PATH_WHOLE_DATASET = "CVMI_Latest_images" 
+    PATH_OUTPUT = "CVMI_Split_Folds"
     
     SEED = 42
     VALID_EXTS = ('.jpg', '.jpeg', '.png', '.bmp')
