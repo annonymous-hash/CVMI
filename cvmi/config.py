@@ -4,8 +4,8 @@ import torch
 # ==============================================================================
 # 1. RUN SETTINGS
 # ==============================================================================
-# current_approach = "approach1", "individual_classification"
-CURRENT_APPROACH = "approach1" 
+# current_approach = "approach1", "individual_classification", "indvidual_regression"
+CURRENT_APPROACH = "indvidual_regression" 
 RUN_SEGMENTATION_TRAIN = False
 RUN_SEGMENTATION_INFER = False
 RUN_CLASSIFICATION_TRAIN = True
@@ -65,6 +65,10 @@ PATH_CLASS_TEST_CSV  = os.path.join(PATH_METRICS_ROOT, "classification_results",
 PATH_INDIV_TRAIN_CSV = os.path.join(PATH_METRICS_ROOT, "classification_results", "individual", "class_train_results.csv")
 PATH_INDIV_VAL_CSV   = os.path.join(PATH_METRICS_ROOT, "classification_results", "individual", "class_val_results.csv")
 PATH_INDIV_TEST_CSV  = os.path.join(PATH_METRICS_ROOT, "classification_results", "individual", "class_test_results.csv")
+
+PATH_INDIV_REG_TRAIN_CSV = os.path.join(PATH_METRICS_ROOT, "classification_results", "individual_regression", "class_train_results.csv")
+PATH_INDIV_REG_VAL_CSV   = os.path.join(PATH_METRICS_ROOT, "classification_results", "individual_regression", "class_val_results.csv")
+PATH_INDIV_REG_TEST_CSV  = os.path.join(PATH_METRICS_ROOT, "classification_results", "individual_regression", "class_test_results.csv")
 
 PATH_ENSEMBLE_TRAIN_CSV = os.path.join(PATH_METRICS_ROOT, "classification_results", "ensemble", "class_train_results.csv")
 PATH_ENSEMBLE_VAL_CSV   = os.path.join(PATH_METRICS_ROOT, "classification_results", "ensemble", "class_val_results.csv")
@@ -164,15 +168,3 @@ E2E_PATIENCE = 30
 # Keep these as they are useful
 E2E_USE_PRETRAINED_SEG_WEIGHTS = True 
 E2E_USE_PRETRAINED_CLASS_WEIGHTS = True
-
-# 11. SHAPE SIGNATURE SPECIFIC (New Section)
-# ==============================================================================
-PATH_SHAPE_TRAIN_CSV = os.path.join(PATH_METRICS_ROOT, "classification_results", "shape_sig", "class_train_results.csv")
-PATH_SHAPE_VAL_CSV   = os.path.join(PATH_METRICS_ROOT, "classification_results", "shape_sig", "class_val_results.csv")
-PATH_SHAPE_TEST_CSV  = os.path.join(PATH_METRICS_ROOT, "classification_results", "shape_sig", "class_test_results.csv")
-
-SHAPE_INPUT_POINTS = 360
-SHAPE_BATCH_SIZE = 32
-SHAPE_LR = 1e-3
-SHAPE_EPOCHS = 100
-SHAPE_PATIENCE = 20

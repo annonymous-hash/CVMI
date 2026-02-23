@@ -11,7 +11,7 @@ from src.classification.individual_classification.train import main_train_indivi
 from src.classification.ensemble_classification.train import main_train_ensemble as train_class_ensemble 
 from src.classification.hierarchical_ensemble.train import main_train_hierarchical as train_class_hierarchical 
 from src.combined_e2e.train import main_train_combined
-from src.classification.shape_signature.train import main_train_shape_signature 
+from src.classification.regression.train import main_train_regression 
 
 def update_config_for_outer_fold(fold_num):
     config.CURRENT_FOLD = fold_num
@@ -39,6 +39,12 @@ def update_config_for_outer_fold(fold_num):
     config.PATH_CLASS_INDIVIDUAL_DATA = os.path.join(config.PATH_CLASS_INDIVIDUAL_OUTPUT, "cropped_data")
     config.PATH_CLASS_PROCESSED_CSV = os.path.join(config.PATH_CLASS_INDIVIDUAL_OUTPUT, "processed_masks.csv")
     config.PATH_CLASS_FEATURES_CSV = os.path.join(config.PATH_CLASS_INDIVIDUAL_OUTPUT, "vertebrae_features.csv")
+
+    config.PATH_CLASS_INDIVIDUAL_REG_OUTPUT = os.path.join(config.PATH_FOLD_OUTPUT, "regression_individual")
+    os.makedirs(config.PATH_CLASS_INDIVIDUAL_REG_OUTPUT, exist_ok=True)
+    config.PATH_CLASS_INDIVIDUAL_DATA = os.path.join(config.PATH_CLASS_INDIVIDUAL_REG_OUTPUT, "cropped_data")
+    config.PATH_CLASS_PROCESSED_CSV = os.path.join(config.PATH_CLASS_INDIVIDUAL_REG_OUTPUT, "processed_masks.csv")
+    config.PATH_CLASS_FEATURES_CSV = os.path.join(config.PATH_CLASS_INDIVIDUAL_REG_OUTPUT, "vertebrae_features.csv")
     
     config.PATH_FOLD_ENSEMBLE_OUTPUT = os.path.join(config.PATH_FOLD_OUTPUT, "classification_ensemble")
     os.makedirs(config.PATH_FOLD_ENSEMBLE_OUTPUT, exist_ok=True)
@@ -116,10 +122,9 @@ def main():
                 if not os.path.exists(config.PATH_PRETRAINED_SEG_WEIGHTS) or not os.path.exists(config.PATH_PRETRAINED_CLASS_WEIGHTS):
                     print("[WARNING] Pretrained weights missing! Ensure Segmentation & Individual Class are run first.")
                 main_train_combined(config)
-            elif config.CURRENT_APPROACH == "shape_signature":
-                print("--- Running Classification (Shape Signature 1D) ---")
-                train_df, val_df, test_df = get_classification_dataframes(fold)
-                main_train_shape_signature(config, train_df, val_df, test_df)
+            elif config.CURRENT_APPROACH == "indvidual_regression":
+                print("--- Running individual regression ---")
+                main_train_regression(config)
             else:
                 raise ValueError(f"Unknown Approach: {config.CURRENT_APPROACH}")
 

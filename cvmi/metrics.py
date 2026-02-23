@@ -25,19 +25,13 @@ df_clinic['Image_Name_clean'] = df_clinic['Image_Name'].astype(str)
 # 4. Merge datasets
 df_merged = pd.merge(
     df_ai[['Image_Name_clean', 'Ensemble_Stage']], 
-    df_clinic[['Image_Name_clean', 'Junior1', 'Junior2', 'Dr Vinay', 'Dr Manoj']], 
+    df_clinic[['Image_Name_clean', 'Junior 1', 'Junior 2', 'Senior 1', 'Senior 2']], 
     on='Image_Name_clean', 
     how='inner'
 )
-# Rename AI to Model
 df_merged.rename(columns={'Ensemble_Stage': 'Model'}, inplace=True)
 
-# 5. CALCULATE THE CONSENSUS AVERAGES
-df_merged['Avg_Juniors'] = np.round((df_merged['Junior1'] + df_merged['Junior2']) / 2.0).astype(int)
-df_merged['Avg_Doctors'] = np.round((df_merged['Dr Vinay'] + df_merged['Dr Manoj']) / 2.0).astype(int)
-
-# 6. Define strict order for raters as requested
-raters = ['Junior1', 'Junior2', 'Dr Manoj', 'Dr Vinay', 'Model']
+raters = ['Junior 1', 'Junior 2', 'Senior 1', 'Senior 2', 'Model']
 df_merged.dropna(subset=raters, inplace=True)
 
 for r in raters:
@@ -85,28 +79,54 @@ for rater1, rater2 in itertools.combinations(raters, 2):
 
 # 9. MICCAI Matrix Generation with Masked Diagonal
 def save_publication_matrix(matrix_data, title, filename, label_top, label_bottom):
-    plt.figure(figsize=(10, 8))
-    # Create mask for the diagonal (True where we want to hide data)
+    plt.figure(figsize=(10, 8))  
+
     mask = np.eye(len(raters), dtype=bool)
-    
     sns.set_theme(style="white")
-    # Added linewidths=.5 and linecolor='lightgrey' to create the subtle boundary
-    ax = sns.heatmap(matrix_data, mask=mask, annot=True, fmt=".3f", cmap="YlGnBu", 
-                     xticklabels=raters, yticklabels=raters,
-                     linewidths=0.5, linecolor='#EEEEEE', 
-                     cbar_kws={"shrink": .8}, square=True)
-    
-    # Optional: Add a thin black spine/border around the entire plot area
+
+    ax = sns.heatmap(
+        matrix_data,
+        mask=mask,
+        annot=True,
+        fmt=".3f",
+        cmap="YlGnBu",
+        xticklabels=raters,
+        yticklabels=raters,
+        linewidths=0.7,
+        linecolor='#EEEEEE',
+        square=True,
+        cbar_kws={"shrink": 0.9},
+        annot_kws={"size": 22.5}  
+    )
+
+    # 🔹 Axis tick labels (raters)
+    ax.set_xticklabels(ax.get_xticklabels(), fontsize=19.5,rotation=0)
+    ax.set_yticklabels(ax.get_yticklabels(), fontsize=19.5,rotation=90)
+
+    # 🔹 Colorbar font size
+    cbar = ax.collections[0].colorbar
+    cbar.ax.tick_params(labelsize=14)
+
+    # 🔹 Plot border
     for _, spine in ax.spines.items():
         spine.set_visible(True)
         spine.set_color('#CCCCCC')
         spine.set_linewidth(1)
 
-    plt.title(f"{title}\n({label_top} | {label_bottom})", fontsize=14, pad=20)
+    # 🔹 Title
+    plt.title(
+        f"{title}\n  ({label_top} | {label_bottom}) ",
+        fontsize=21,
+        pad=24
+    )
+
     plt.tight_layout()
-    # Save as PDF for high-quality publication vector graphics
-    plt.savefig(os.path.join(out_dir, f"{filename}.pdf"), format='pdf', bbox_inches='tight')
-    plt.savefig(os.path.join(out_dir, f"{filename}.png"), dpi=300)
+
+    # Save (PDF + PNG)
+    plt.savefig(os.path.join(out_dir, f"{filename}.pdf"),
+                format='pdf', bbox_inches='tight')
+    plt.savefig(os.path.join(out_dir, f"{filename}.png"),
+                dpi=300, bbox_inches='tight')
     plt.close()
 
 # Prepare Data Matrices
