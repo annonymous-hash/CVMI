@@ -4,8 +4,7 @@ import torch
 # ==============================================================================
 # 1. RUN SETTINGS
 # ==============================================================================
-# current_approach = "approach1", "individual_classification", "indvidual_regression"
-CURRENT_APPROACH = "indvidual_regression" 
+CURRENT_APPROACH = "indvidual_emd" 
 RUN_SEGMENTATION_TRAIN = False
 RUN_SEGMENTATION_INFER = False
 RUN_CLASSIFICATION_TRAIN = True
@@ -69,6 +68,11 @@ PATH_INDIV_TEST_CSV  = os.path.join(PATH_METRICS_ROOT, "classification_results",
 PATH_INDIV_REG_TRAIN_CSV = os.path.join(PATH_METRICS_ROOT, "classification_results", "individual_regression", "class_train_results.csv")
 PATH_INDIV_REG_VAL_CSV   = os.path.join(PATH_METRICS_ROOT, "classification_results", "individual_regression", "class_val_results.csv")
 PATH_INDIV_REG_TEST_CSV  = os.path.join(PATH_METRICS_ROOT, "classification_results", "individual_regression", "class_test_results.csv")
+
+# ---> NEW EMD CSV PATHS <---
+PATH_INDIV_EMD_TRAIN_CSV = os.path.join(PATH_METRICS_ROOT, "classification_results", "individual_emd", "class_train_results.csv")
+PATH_INDIV_EMD_VAL_CSV   = os.path.join(PATH_METRICS_ROOT, "classification_results", "individual_emd", "class_val_results.csv")
+PATH_INDIV_EMD_TEST_CSV  = os.path.join(PATH_METRICS_ROOT, "classification_results", "individual_emd", "class_test_results.csv")
 
 PATH_ENSEMBLE_TRAIN_CSV = os.path.join(PATH_METRICS_ROOT, "classification_results", "ensemble", "class_train_results.csv")
 PATH_ENSEMBLE_VAL_CSV   = os.path.join(PATH_METRICS_ROOT, "classification_results", "ensemble", "class_val_results.csv")
@@ -165,6 +169,5 @@ E2E_LABEL_SMOOTHING = 0.1
 E2E_FOCAL_ALPHA = 0.25
 E2E_FOCAL_GAMMA = 2.0
 E2E_PATIENCE = 30
-# Keep these as they are useful
 E2E_USE_PRETRAINED_SEG_WEIGHTS = True 
 E2E_USE_PRETRAINED_CLASS_WEIGHTS = True

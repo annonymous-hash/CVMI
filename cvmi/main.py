@@ -13,6 +13,9 @@ from src.classification.hierarchical_ensemble.train import main_train_hierarchic
 from src.combined_e2e.train import main_train_combined
 from src.classification.regression.train import main_train_regression 
 
+# ---> IMPORT NEW EMD TRAINING SCRIPT <---
+from src.classification.individual_emd.train import main_train_emd 
+
 def update_config_for_outer_fold(fold_num):
     config.CURRENT_FOLD = fold_num
     fold_dir = os.path.join(config.PATH_OUTPUT_ROOT, f"Fold_{fold_num}")
@@ -36,15 +39,18 @@ def update_config_for_outer_fold(fold_num):
 
     config.PATH_CLASS_INDIVIDUAL_OUTPUT = os.path.join(config.PATH_FOLD_OUTPUT, "classification_individual")
     os.makedirs(config.PATH_CLASS_INDIVIDUAL_OUTPUT, exist_ok=True)
-    config.PATH_CLASS_INDIVIDUAL_DATA = os.path.join(config.PATH_CLASS_INDIVIDUAL_OUTPUT, "cropped_data")
-    config.PATH_CLASS_PROCESSED_CSV = os.path.join(config.PATH_CLASS_INDIVIDUAL_OUTPUT, "processed_masks.csv")
-    config.PATH_CLASS_FEATURES_CSV = os.path.join(config.PATH_CLASS_INDIVIDUAL_OUTPUT, "vertebrae_features.csv")
-
+    
     config.PATH_CLASS_INDIVIDUAL_REG_OUTPUT = os.path.join(config.PATH_FOLD_OUTPUT, "regression_individual")
     os.makedirs(config.PATH_CLASS_INDIVIDUAL_REG_OUTPUT, exist_ok=True)
-    config.PATH_CLASS_INDIVIDUAL_DATA = os.path.join(config.PATH_CLASS_INDIVIDUAL_REG_OUTPUT, "cropped_data")
-    config.PATH_CLASS_PROCESSED_CSV = os.path.join(config.PATH_CLASS_INDIVIDUAL_REG_OUTPUT, "processed_masks.csv")
-    config.PATH_CLASS_FEATURES_CSV = os.path.join(config.PATH_CLASS_INDIVIDUAL_REG_OUTPUT, "vertebrae_features.csv")
+    
+    # ---> NEW DEDICATED DIRECTORY FOR EMD <---
+    config.PATH_CLASS_INDIVIDUAL_EMD_OUTPUT = os.path.join(config.PATH_FOLD_OUTPUT, "classification_individual_emd")
+    os.makedirs(config.PATH_CLASS_INDIVIDUAL_EMD_OUTPUT, exist_ok=True)
+    
+    # Reusing these paths dynamically based on approach run (you can isolate if needed)
+    config.PATH_CLASS_INDIVIDUAL_DATA = os.path.join(config.PATH_CLASS_INDIVIDUAL_EMD_OUTPUT, "cropped_data")
+    config.PATH_CLASS_PROCESSED_CSV = os.path.join(config.PATH_CLASS_INDIVIDUAL_EMD_OUTPUT, "processed_masks.csv")
+    config.PATH_CLASS_FEATURES_CSV = os.path.join(config.PATH_CLASS_INDIVIDUAL_EMD_OUTPUT, "vertebrae_features.csv")
     
     config.PATH_FOLD_ENSEMBLE_OUTPUT = os.path.join(config.PATH_FOLD_OUTPUT, "classification_ensemble")
     os.makedirs(config.PATH_FOLD_ENSEMBLE_OUTPUT, exist_ok=True)
@@ -76,6 +82,8 @@ def calculate_stats_for_all_csvs():
         config.PATH_SEG_TRAIN_CSV, config.PATH_SEG_VAL_CSV, config.PATH_SEG_TEST_CSV,
         config.PATH_CLASS_TRAIN_CSV, config.PATH_CLASS_VAL_CSV, config.PATH_CLASS_TEST_CSV,
         config.PATH_INDIV_TRAIN_CSV, config.PATH_INDIV_VAL_CSV, config.PATH_INDIV_TEST_CSV,
+        config.PATH_INDIV_REG_TRAIN_CSV, config.PATH_INDIV_REG_VAL_CSV, config.PATH_INDIV_REG_TEST_CSV,
+        config.PATH_INDIV_EMD_TRAIN_CSV, config.PATH_INDIV_EMD_VAL_CSV, config.PATH_INDIV_EMD_TEST_CSV, # NEW
         config.PATH_ENSEMBLE_TRAIN_CSV, config.PATH_ENSEMBLE_VAL_CSV, config.PATH_ENSEMBLE_TEST_CSV,
         config.PATH_HIERARCHICAL_TRAIN_CSV, config.PATH_HIERARCHICAL_VAL_CSV, config.PATH_HIERARCHICAL_TEST_CSV,
         config.PATH_E2E_CLASS_TRAIN_CSV, config.PATH_E2E_CLASS_VAL_CSV, config.PATH_E2E_CLASS_TEST_CSV,
@@ -125,6 +133,12 @@ def main():
             elif config.CURRENT_APPROACH == "indvidual_regression":
                 print("--- Running individual regression ---")
                 main_train_regression(config)
+            
+            # ---> ADD NEW ROUTE FOR EMD <---
+            elif config.CURRENT_APPROACH == "indvidual_emd":
+                print("--- Running individual EMD ---")
+                main_train_emd(config)
+                
             else:
                 raise ValueError(f"Unknown Approach: {config.CURRENT_APPROACH}")
 

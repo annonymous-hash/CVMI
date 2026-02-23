@@ -1,0 +1,12 @@
+=== PIPELINE START ===
+Current Approach: indvidual_emd
+
+>>> Processing Fold 1
+--- Running individual EMD ---
+
+----- Individual Classification (convnext_base - EMD): Fold 1 -----
+[INFO] Cleaning previous CSV results for Individual EMD...
+ -> Removed outputs/classification_results/individual_emd/class_train_results.csv
+ -> Removed outputs/classification_results/individual_emd/class_val_results.csv
+ -> Removed outputs/classification_results/individual_emd/class_test_results.csv
+Processing masks and separating vertebrae (C2, C3, C4)...
