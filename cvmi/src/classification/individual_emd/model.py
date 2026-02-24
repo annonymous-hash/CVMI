@@ -61,13 +61,14 @@ class CVMFeatureExtractor(nn.Module):
         fused = torch.cat(img_feats, dim=1)
         return self.fusion(fused)
 
-class CVMGlobalClassifierEMD(nn.Module):
+class CVMGlobalClassifier(nn.Module):
     def __init__(self, num_classes, backbone_type='resnet152'):
         super().__init__()
+        # Pass the backbone type dynamically
         self.features = CVMFeatureExtractor(backbone_type, dropout=0.3)
         
-        # EMD Output: num_classes (standard probabilities for ordinal EMD loss)
-        self.classifier = nn.Linear(512, num_classes)
+        # CHANGE: EMD uses standard Softmax output (num_classes), NOT thresholds (num_classes - 1)
+        self.classifier = nn.Sequential(nn.Dropout(0.3), nn.Linear(512, num_classes))
 
     def forward(self, d): 
         return self.classifier(self.features(d))

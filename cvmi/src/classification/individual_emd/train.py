@@ -5,16 +5,19 @@ import numpy as np
 import matplotlib.pyplot as plt
 import seaborn as sns
 from tqdm import tqdm
+import json
 import torch
 import torch.nn.functional as F
 from torch.utils.data import DataLoader
-from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
+from sklearn.metrics import accuracy_score, classification_report, mean_absolute_error, confusion_matrix
 
 from .dataset import CvmMultiInputDataset
-from .model import CVMGlobalClassifierEMD 
+from .model import CVMGlobalClassifier 
 from .data_prep import run_data_prep
 from src.utils.results_manager import ResultsManager
 from src.utils.metrics import compute_classification_metrics
+
+# from .mc_dropout_confidence import run_mc_dropout_confidence
 
 def set_seed(seed: int):
     random.seed(seed); np.random.seed(seed); torch.manual_seed(seed)
@@ -22,21 +25,36 @@ def set_seed(seed: int):
     torch.backends.cudnn.deterministic = True
     torch.backends.cudnn.benchmark = False
 
-def emd_loss(logits, targets):
-    """ Computes 1D Earth Mover's Distance (EMD) Loss for Ordinal Classification. """
+def emd_loss(logits, targets, device):
+    """
+    Computes the Earth Mover's Distance (EMD) Loss (squared L2 distance between CDFs).
+    Forces the model to learn the ordinal relationship between stages.
+    """
+    num_classes = logits.shape[1]
+    
+    # 1. Convert Logits to Probabilities using Softmax
     probs = F.softmax(logits, dim=1)
-    K = probs.shape[1]
     
-    # Create target distributions
-    target_one_hot = F.one_hot(targets, num_classes=K).float()
+    # 2. Compute Cumulative Distribution Function (CDF) for Predictions
+    pred_cdf = torch.cumsum(probs, dim=1)
     
-    # Calculate Cumulative Distribution Functions (CDFs)
-    cdf_probs = torch.cumsum(probs, dim=1)
-    cdf_targets = torch.cumsum(target_one_hot, dim=1)
+    # 3. Create One-Hot Encoding for Targets
+    target_one_hot = F.one_hot(targets, num_classes).float()
     
-    # EMD is the L1 distance between the CDFs
-    loss = torch.sum(torch.abs(cdf_probs - cdf_targets), dim=1)
-    return loss.mean()
+    # 4. Compute Cumulative Distribution Function (CDF) for Targets
+    target_cdf = torch.cumsum(target_one_hot, dim=1)
+    
+    # 5. Calculate Squared Error between CDFs
+    loss = torch.mean(torch.square(pred_cdf - target_cdf))
+    
+    return loss
+
+def logits_to_probs(logits):
+    """ 
+    Converts logits to class probabilities. 
+    For EMD, we use standard Softmax as the output layer is standard.
+    """
+    return F.softmax(logits, dim=1)
 
 def train_one_epoch(model, loader, optimizer, criterion_fn, device, config):
     model.train()
@@ -58,7 +76,7 @@ def train_one_epoch(model, loader, optimizer, criterion_fn, device, config):
         
         total_loss += loss.item()
         
-        class_probs = F.softmax(outputs, dim=1)
+        class_probs = logits_to_probs(outputs)
         preds = class_probs.argmax(dim=1)
         
         all_preds.extend(preds.detach().cpu().numpy())
@@ -77,7 +95,7 @@ def evaluate_model(model, loader, device):
         
         outputs = model(batch_gpu)
         
-        class_probs = F.softmax(outputs, dim=1)
+        class_probs = logits_to_probs(outputs)
         preds = class_probs.argmax(dim=1)
         
         all_preds.extend(preds.cpu().numpy())
@@ -101,7 +119,7 @@ def save_metrics_to_csv(y_true, y_pred, y_proba, config, fold_num, csv_path):
 
 def clean_previous_results(config):
     if config.CURRENT_FOLD == 1:
-        print("[INFO] Cleaning previous CSV results for Individual EMD...")
+        print("[INFO] Cleaning previous CSV results for Individual EMD Classification...")
         files_to_clean = [
             config.PATH_INDIV_EMD_TRAIN_CSV,
             config.PATH_INDIV_EMD_VAL_CSV,
@@ -113,7 +131,11 @@ def clean_previous_results(config):
                 print(f" -> Removed {f}")
 
 def main_train_emd(config):
+    # =========================================================================
+    # >>> HERE IS THE VARIABLE TO SELECT THE BACKBONE <<<
+    # Options: 'resnet152', 'resnet50', 'resnext50', 'densenet121', 'efficientnet_b5', 'convnext_base', 'densenet201'
     BACKBONE_NAME = 'convnext_base'
+    # =========================================================================
 
     print(f"\n----- Individual Classification ({BACKBONE_NAME} - EMD): Fold {config.CURRENT_FOLD} -----")
     set_seed(config.RANDOM_SEED)
@@ -139,22 +161,22 @@ def main_train_emd(config):
     print(f"Train: {len(train_df)} | Val: {len(val_df)} | Test: {len(test_df)}")
 
     # 3. Loaders
-    dl_train = DataLoader(CvmMultiInputDataset(train_df, config, is_train=True), batch_size=config.CLASS_BATCH_SIZE, shuffle=True, num_workers=4, pin_memory=True)
+    dl_train = DataLoader(CvmMultiInputDataset(train_df, config, is_train=True), batch_size=config.CLASS_BATCH_SIZE, shuffle=True, num_workers=4, pin_memory=True, drop_last=True)
     dl_val = DataLoader(CvmMultiInputDataset(val_df, config, is_train=False), batch_size=config.CLASS_BATCH_SIZE, shuffle=False, num_workers=2)
     dl_test = DataLoader(CvmMultiInputDataset(test_df, config, is_train=False), batch_size=config.CLASS_BATCH_SIZE, shuffle=False, num_workers=2)
 
     # 4. Model 
-    model = CVMGlobalClassifierEMD(config.CLASS_NUM_CLASSES, backbone_type=BACKBONE_NAME).to(config.DEVICE)
-
+    model = CVMGlobalClassifier(config.CLASS_NUM_CLASSES, backbone_type=BACKBONE_NAME).to(config.DEVICE)
+    
     optimizer = torch.optim.AdamW(model.parameters(), lr=config.CLASS_LR, weight_decay=config.CLASS_WEIGHT_DECAY)
     scheduler = torch.optim.lr_scheduler.CosineAnnealingWarmRestarts(optimizer, T_0=15, T_mult=2)
     
-    criterion = lambda logits, targets: emd_loss(logits, targets)
+    criterion = lambda logits, targets: emd_loss(logits, targets, config.DEVICE)
     
     best_acc = 0.0
     patience = 0
     
-    model_save_path = os.path.join(output_dir, f"best_emd_model_{BACKBONE_NAME}.pth")
+    model_save_path = os.path.join(output_dir, f"best_individual_model_{BACKBONE_NAME}_EMD.pth")
 
     # 5. Training Loop
     for epoch in range(1, config.CLASS_EPOCHS + 1):
@@ -192,6 +214,6 @@ def main_train_emd(config):
     sns.heatmap(cm, annot=True, fmt='.2f', cmap='Blues', 
                 xticklabels=[f"S{i+1}" for i in range(config.CLASS_NUM_CLASSES)],
                 yticklabels=[f"S{i+1}" for i in range(config.CLASS_NUM_CLASSES)])
-    plt.title(f"Individual Model EMD ({BACKBONE_NAME}) - Fold {config.CURRENT_FOLD} Confusion Matrix")
-    plt.savefig(os.path.join(output_dir, f"confusion_matrix_emd_{BACKBONE_NAME}.png"))
+    plt.title(f"Individual Model ({BACKBONE_NAME}) - Fold {config.CURRENT_FOLD} EMD Confusion Matrix")
+    plt.savefig(os.path.join(output_dir, f"confusion_matrix_{BACKBONE_NAME}_EMD.png"))
     plt.close()

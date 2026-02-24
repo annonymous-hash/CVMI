@@ -44,7 +44,7 @@ def update_config_for_outer_fold(fold_num):
     os.makedirs(config.PATH_CLASS_INDIVIDUAL_REG_OUTPUT, exist_ok=True)
     
     # ---> NEW DEDICATED DIRECTORY FOR EMD <---
-    config.PATH_CLASS_INDIVIDUAL_EMD_OUTPUT = os.path.join(config.PATH_FOLD_OUTPUT, "classification_individual_emd")
+    config.PATH_CLASS_INDIVIDUAL_EMD_OUTPUT = os.path.join(config.PATH_FOLD_OUTPUT, "individual_emd")
     os.makedirs(config.PATH_CLASS_INDIVIDUAL_EMD_OUTPUT, exist_ok=True)
     
     # Reusing these paths dynamically based on approach run (you can isolate if needed)
